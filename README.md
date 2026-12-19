@@ -52,3 +52,6 @@ Examples: `speech to text`, `malwre samples` (typos are fine), `in:buy keyboard`
 ## Files
 `background.js` indexer, sync and address-bar search · `search.js` ranking engine ·
 `popup.*` quick search · `manage.*` manager · `common.js`, `theme.css`, `theme.js` shared code, styles and theme switch.
+
+## License
+MIT, see [LICENSE](LICENSE).
