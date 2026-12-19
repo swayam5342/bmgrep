@@ -1,0 +1,29 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="theme.css">
+  <script src="theme.js"></script>
+  <style>
+    body { width: 800px; height: 600px; display: flex; flex-direction: column; overflow: hidden; }
+    .results { flex: 1; }
+    .count { color: var(--faint); font-size: 12.5px; white-space: nowrap; }
+    footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 7px 14px; border-top: 1px solid var(--line); background: var(--panel); color: var(--dim); font-size: 12px; }
+    footer .keys { white-space: nowrap; } footer .keys span { margin-right: 8px; }
+    footer a { color: var(--dim); } footer #theme { padding: 0 6px; font-size: 12px; } footer a:hover { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="prompt">
+    <span class="caret">❯</span>
+    <input id="q" placeholder="what was it about?  e.g. hex editor · in:cyber · site:github.com" autocomplete="off" spellcheck="false" autofocus>
+    <span class="count" id="count"></span>
+  </div>
+  <ul class="results" id="list"></ul>
+  <footer>
+    <div class="keys" title="Ctrl+Enter: background tab · Alt+Enter: new window · Esc: clear"><span><kbd>⏎</kbd> open</span><span><kbd>⇧⏎</kbd> here</span><span><kbd>Alt+C</kbd> copy</span><span><kbd>Del</kbd> del</span></div>
+    <div style="white-space:nowrap"><span id="status"></span> · <button id="theme"></button> · <a href="#" id="manage">manage ↗</a></div>
+  </footer>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
