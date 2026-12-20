@@ -13,7 +13,7 @@
 [![Install](https://img.shields.io/badge/install-load%20unpacked-4cb3f0?style=flat-square&logo=github&logoColor=white&labelColor=0d3a55)](#installing-the-extension)
 [![License](https://img.shields.io/badge/license-MIT-4cb3f0?style=flat-square&labelColor=0d3a55)](LICENSE)
 
-[**Website**](https://swayam5342.github.io/bmgrep/) &nbsp;&middot;&nbsp; [Install](#installing-the-extension) &nbsp;&middot;&nbsp; [Search Syntax](#search-syntax) &nbsp;&middot;&nbsp; [Keyboard Shortcuts](#keyboard-shortcuts) &nbsp;&middot;&nbsp; [Privacy](#privacy-and-network-use)
+[**Website**](https://github.swayam.li/bmgrep/) &nbsp;&middot;&nbsp; [Install](#installing-the-extension) &nbsp;&middot;&nbsp; [Search Syntax](#search-syntax) &nbsp;&middot;&nbsp; [Keyboard Shortcuts](#keyboard-shortcuts) &nbsp;&middot;&nbsp; [Privacy](#privacy-and-network-use)
 
 </div>
 
