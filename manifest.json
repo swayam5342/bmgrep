@@ -4,7 +4,7 @@
   "short_name": "bmgrep",
   "version": "1.0.0",
   "description": "Find any bookmark by what it was about. Indexes your bookmarks and their page content automatically.",
-  "permissions": ["bookmarks", "storage", "unlimitedStorage", "alarms", "favicon", "tabs"],
+  "permissions": ["bookmarks", "storage", "unlimitedStorage", "alarms", "favicon"],
   "host_permissions": ["<all_urls>"],
   "background": { "service_worker": "background.js", "type": "module" },
   "action": { "default_popup": "popup.html", "default_title": "bmgrep (Alt+B)" },

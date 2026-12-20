@@ -157,7 +157,7 @@ The ◐ button in the popup footer or the manager toolbar cycles the theme: auto
 | **"Not readable"** | Sites that block bots (403/429). These stay searchable by title and URL. |
 
 > [!NOTE]
-> The extension asks for access to all sites (`<all_urls>`) only so it can fetch your bookmarked pages.
+> The extension asks for access to all sites (`<all_urls>`) only so it can fetch your bookmarked pages. Full details are in the [privacy policy](PRIVACY.md).
 
 <br>
 
