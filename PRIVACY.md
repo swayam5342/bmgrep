@@ -1,6 +1,6 @@
 # bmgrep Privacy Policy
 
-_Last updated: 20 December 2026_
+_Last updated: 20 December 2026. Also published at https://github.swayam.li/bmgrep/privacy.html (keep both copies in sync)._
 
 bmgrep is a browser extension that lets you search your own bookmarks by their title, URL, folder and the text of each bookmarked page. This policy explains what data it handles and where that data goes.
 

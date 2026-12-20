@@ -6,103 +6,11 @@
 <title>bmgrep: find bookmarks by what they were about</title>
 <meta name="description" content="A browser extension that reads your bookmarked pages so you can search them by what they were about, not just the title you saved.">
 <link rel="icon" href="icon.png">
+<link rel="canonical" href="https://github.swayam.li/bmgrep/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet">
-<style>
-  :root {
-    --bg: #f2f6f9; --surface: #ffffff; --ink: #0d3a55; --ink-soft: #3d5a6e; --line: #cfdde7;
-    --sky: #4cb3f0; --link: #1268a3; --mark: #ffe17a; --dead: #b4232c;
-    --display: "Bricolage Grotesque", system-ui, sans-serif;
-    --body: "Atkinson Hyperlegible", system-ui, sans-serif;
-    --mono: ui-monospace, "Cascadia Code", Menlo, Consolas, monospace;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --bg: #071d2b; --surface: #0c2a3e; --ink: #e8f4fb; --ink-soft: #a9c4d6; --line: #1d4560;
-      --link: #7cc8f5; --mark: #f5cf4d; --dead: #ff8a8f;
-    }
-  }
-  :root[data-theme="dark"] {
-    --bg: #071d2b; --surface: #0c2a3e; --ink: #e8f4fb; --ink-soft: #a9c4d6; --line: #1d4560;
-    --link: #7cc8f5; --mark: #f5cf4d; --dead: #ff8a8f;
-  }
-  * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font: 18px/1.6 var(--body); }
-  a { color: var(--link); text-underline-offset: 3px; }
-  a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
-  mark { background: var(--mark); color: #0d3a55; border-radius: 2px; padding: 0 1px; }
-  kbd { font: 15px var(--mono); border: 1px solid var(--line); border-bottom-width: 3px; border-radius: 5px; padding: 1px 6px; background: var(--surface); white-space: nowrap; }
-  code { font: 0.9em var(--mono); }
-
-  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
-  header.bar { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
-  .brand { display: flex; align-items: center; gap: 10px; font: 800 22px var(--display); color: var(--ink); text-decoration: none; }
-  .brand img { width: 32px; height: 32px; }
-  .bar nav a { margin-left: 22px; font-weight: 700; text-decoration: none; }
-  .bar nav a:hover { text-decoration: underline; }
-
-  .hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 56px; align-items: start; padding: 48px 0 88px; }
-  h1 { font: 800 clamp(44px, 6.4vw, 76px)/0.98 var(--display); letter-spacing: -0.02em; margin: 0 0 24px; }
-  .lede { font-size: 20px; color: var(--ink-soft); max-width: 34ch; margin: 0 0 32px; }
-  .lede strong { color: var(--ink); }
-  .ctas { display: flex; flex-wrap: wrap; gap: 12px; }
-  .btn { display: inline-block; font: 700 17px var(--body); text-decoration: none; padding: 13px 22px; border-radius: 10px; border: 2px solid var(--ink); color: var(--ink); }
-  .btn.primary { background: var(--ink); color: var(--bg); }
-  .btn:hover { background: var(--sky); border-color: var(--sky); color: #0d3a55; }
-  .small { font-size: 15px; color: var(--ink-soft); margin-top: 16px; }
-
-  /* The demo: a stand-in for the extension popup. */
-  .demo { background: var(--surface); border: 2px solid var(--ink); border-radius: 14px; box-shadow: 10px 10px 0 var(--sky); overflow: hidden; }
-  .demo label.q { display: flex; align-items: center; gap: 12px; padding: 16px 18px; border-bottom: 2px solid var(--line); }
-  .demo label.q span { font: 700 18px var(--mono); color: var(--link); }
-  .demo input { flex: 1; min-width: 0; border: 0; background: none; color: var(--ink); font: 20px var(--mono); outline: none; }
-  .demo input:focus-visible { outline: none; }
-  .demo label.q:focus-within { box-shadow: inset 0 0 0 3px var(--sky); }
-  .demo ul { list-style: none; margin: 0; padding: 6px 0; height: 300px; overflow-y: auto; }
-  .demo li { padding: 11px 18px; border-left: 4px solid transparent; }
-  .demo li:first-child { border-left-color: var(--sky); background: color-mix(in srgb, var(--sky) 12%, transparent); }
-  .demo .t { font-weight: 700; }
-  .demo .m { font-size: 14px; color: var(--ink-soft); display: flex; flex-wrap: wrap; gap: 4px 14px; }
-  .demo .why { color: var(--link); font-style: italic; }
-  .demo .dead { color: var(--dead); font-weight: 700; }
-  .demo .s { font-size: 15px; color: var(--ink-soft); margin-top: 2px; }
-  .demo .none { padding: 24px 18px; color: var(--ink-soft); }
-  .tries { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 26px; font-size: 15px; color: var(--ink-soft); }
-  .tries button { font: 15px var(--mono); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; cursor: pointer; }
-  .tries button:hover, .tries button[aria-pressed="true"] { border-color: var(--ink); background: var(--mark); color: #0d3a55; }
-
-  section.band { border-top: 2px solid var(--line); padding: 72px 0; }
-  h2 { font: 800 clamp(30px, 3.6vw, 42px)/1.1 var(--display); letter-spacing: -0.01em; margin: 0 0 32px; max-width: 22ch; }
-  h3 { font: 800 22px/1.25 var(--display); margin: 0 0 8px; }
-  .cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; }
-  .cols p { margin: 0; color: var(--ink-soft); max-width: 36ch; }
-  ol.steps { list-style: none; counter-reset: s; margin: 0; padding: 0; }
-  ol.steps li { counter-increment: s; position: relative; padding-left: 64px; }
-  ol.steps li::before { content: counter(s); position: absolute; left: 0; top: -4px; font: 800 44px/1 var(--display); color: var(--sky); }
-  .where { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; }
-  .where .how { font-size: 17px; margin: 0 0 10px; }
-  .where p { margin: 0; color: var(--ink-soft); }
-  .split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 56px; }
-  .split p { margin: 0 0 16px; max-width: 56ch; }
-  ul.facts { margin: 0; padding-left: 20px; max-width: 60ch; }
-  ul.facts li { margin-bottom: 10px; }
-  ol.install { margin: 0; padding-left: 24px; max-width: 60ch; }
-  ol.install li { margin-bottom: 10px; padding-left: 6px; }
-  footer { border-top: 2px solid var(--line); padding: 28px 0 44px; font-size: 15px; color: var(--ink-soft); display: flex; flex-wrap: wrap; gap: 8px 28px; }
-
-  @media (max-width: 860px) {
-    .hero, .split { grid-template-columns: 1fr; gap: 40px; }
-    .hero { padding-top: 16px; }
-    .cols, .where { grid-template-columns: 1fr; gap: 32px; }
-    .wrap { padding: 0 16px; }
-    .demo { box-shadow: 6px 6px 0 var(--sky); }
-    .demo ul { height: 280px; }
-    .bar nav a { margin-left: 16px; }
-  }
-  @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div class="wrap">
@@ -167,7 +75,7 @@
           <li>It skips Gmail, Google searches, dashboards, logout links and private-network addresses.</li>
           <li>Switch page reading off any time; search then uses titles, URLs and folders only.</li>
         </ul>
-        <p class="small"><a href="https://github.com/swayam5342/bmgrep/blob/main/PRIVACY.md">Read the full privacy policy</a></p>
+        <p class="small"><a href="privacy.html">Read the full privacy policy</a></p>
       </div>
     </section>
 
@@ -189,7 +97,7 @@
   <footer>
     <span>bmgrep is MIT licensed.</span>
     <a href="https://github.com/swayam5342/bmgrep">Source on GitHub</a>
-    <a href="https://github.com/swayam5342/bmgrep/blob/main/PRIVACY.md">Privacy policy</a>
+    <a href="privacy.html">Privacy policy</a>
     <a href="https://github.com/swayam5342/bmgrep/issues">Report a problem</a>
   </footer>
 </div>

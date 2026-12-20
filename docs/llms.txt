@@ -1,0 +1,20 @@
+# bmgrep
+
+> A Chromium browser extension (Chrome, Edge, Brave) that finds bookmarks by what they were about. It indexes your bookmarks, keeps up with every change, and reads each bookmarked page in the background so you can search by page content, not just the saved title. Everything stays in the browser; pages are fetched without cookies. Free, open source, MIT licensed.
+
+Search works from a popup (Alt+B), the address bar (type `bm` then Space), or a full manager page. Search is typo tolerant and supports the filters `in:<folder>`, `site:<domain>` and `is:dead`. Install it by loading the unpacked folder in developer mode; Chrome, Edge or Brave 123 or newer is required.
+
+## Docs
+
+- [Home page](https://github.swayam.li/bmgrep/): what it does, a live search demo, and install steps
+- [Privacy policy](https://github.swayam.li/bmgrep/privacy.html): what data it handles, network requests, and permissions
+- [README](https://github.com/swayam5342/bmgrep/blob/main/README.md): full feature list, keyboard shortcuts, search syntax and architecture
+
+## Source
+
+- [GitHub repository](https://github.com/swayam5342/bmgrep): source code, issues and releases
+- [manifest.json](https://github.com/swayam5342/bmgrep/blob/main/manifest.json): permissions and entry points
+
+## Optional
+
+- [License](https://github.com/swayam5342/bmgrep/blob/main/LICENSE): MIT

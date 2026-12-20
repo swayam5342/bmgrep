@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy policy: bmgrep</title>
+<meta name="description" content="bmgrep does not collect, send, sell or share any of your data. Everything it stores stays in your browser.">
+<link rel="icon" href="icon.png">
+<link rel="canonical" href="https://github.swayam.li/bmgrep/privacy.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="bar">
+    <a class="brand" href="./"><img src="icon.png" alt="">bmgrep</a>
+    <nav><a href="./#install">Install</a><a href="https://github.com/swayam5342/bmgrep">GitHub</a></nav>
+  </header>
+
+  <main class="doc">
+    <h1>Privacy policy</h1>
+    <p class="updated">Last updated 20 December 2026</p>
+
+    <p>bmgrep is a browser extension that lets you search your own bookmarks by their title, URL, folder and the text of each bookmarked page. This policy explains what data it handles and where that data goes.</p>
+
+    <h2>Summary</h2>
+    <p><strong>bmgrep does not collect, send, sell or share any of your data.</strong> Everything it stores stays on your computer, inside your browser. There is no server, account, analytics or tracking.</p>
+
+    <h2>Data the extension handles</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Data</th><th>Why</th><th>Where it is kept</th></tr></thead>
+      <tbody>
+        <tr><td>Your bookmarks (title, URL, folder, date added)</td><td>To build the search index.</td><td><code>chrome.storage.local</code> on your computer.</td></tr>
+        <tr><td>Text read from your bookmarked pages (title, description, headings, body text)</td><td>So you can search by what a page is about.</td><td><code>chrome.storage.local</code> on your computer.</td></tr>
+        <tr><td>Page status (when it was read, HTTP status, errors)</td><td>To flag dead or unreadable links and to decide when to re-read a page.</td><td><code>chrome.storage.local</code> on your computer.</td></tr>
+        <tr><td>Your last search query</td><td>To restore it the next time you open the popup.</td><td><code>chrome.storage.session</code>, cleared when the browser closes.</td></tr>
+        <tr><td>Your settings ("read pages" on or off, theme)</td><td>To remember your preferences.</td><td><code>chrome.storage.local</code> and the extension's own <code>localStorage</code> on your computer.</td></tr>
+      </tbody>
+    </table></div>
+    <p>None of this data is sent to the developer or to any third party.</p>
+
+    <h2>Network requests</h2>
+    <p>To read page text, bmgrep sends a plain <code>GET</code> request directly from your browser to each URL you have bookmarked. These requests:</p>
+    <ul>
+      <li>are sent <strong>without your cookies or login sessions</strong>, so the extension never sees logged-in content and never acts on your behalf;</li>
+      <li>go only to the websites you bookmarked, which receive the same information as any normal visit without cookies (such as your IP address);</li>
+      <li>skip Google searches, Gmail, WhatsApp Web, dashboards, logout links, and localhost or private-network addresses.</li>
+    </ul>
+    <p>You can turn this off at any time with the "read pages" switch on the extension's manager page. Search then uses only titles, URLs and folders.</p>
+    <p>Favicons are loaded from the browser's own favicon cache, not from the internet.</p>
+
+    <h2>Permissions</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Permission</th><th>Used for</th></tr></thead>
+      <tbody>
+        <tr><td><code>bookmarks</code></td><td>Reading your bookmarks to search them, and editing, moving or deleting them when you ask.</td></tr>
+        <tr><td><code>storage</code>, <code>unlimitedStorage</code></td><td>Keeping the search index on your computer.</td></tr>
+        <tr><td><code>alarms</code></td><td>Scheduling background page reading and the 45-day refresh.</td></tr>
+        <tr><td><code>favicon</code></td><td>Showing site icons next to results.</td></tr>
+        <tr><td>Access to all sites</td><td>Fetching the pages you bookmarked, as described above.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2>Removing your data</h2>
+    <p>Uninstalling the extension deletes everything it stored. Your bookmarks themselves belong to your browser and are not affected.</p>
+
+    <h2>Changes</h2>
+    <p>If this policy changes, the new version will be published on this page with a new "Last updated" date.</p>
+
+    <h2>Contact</h2>
+    <p>Questions or concerns: <a href="https://github.com/swayam5342/bmgrep/issues">open an issue on GitHub</a>.</p>
+  </main>
+
+  <footer>
+    <span>bmgrep is MIT licensed.</span>
+    <a href="https://github.com/swayam5342/bmgrep">Source on GitHub</a>
+    <a href="privacy.html" aria-current="page">Privacy policy</a>
+    <a href="https://github.com/swayam5342/bmgrep/issues">Report a problem</a>
+  </footer>
+</div>
+</body>
+</html>

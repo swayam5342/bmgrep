@@ -1,0 +1,6 @@
+# Crawlers read robots.txt only at the domain root (https://github.swayam.li/robots.txt).
+# This copy documents the intent for this project and points at its sitemap.
+User-agent: *
+Allow: /
+
+Sitemap: https://github.swayam.li/bmgrep/sitemap.xml
