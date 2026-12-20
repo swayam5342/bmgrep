@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>bmgrep: find bookmarks by what they were about</title>
+<meta name="description" content="A browser extension that reads your bookmarked pages so you can search them by what they were about, not just the title you saved.">
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f2f6f9; --surface: #ffffff; --ink: #0d3a55; --ink-soft: #3d5a6e; --line: #cfdde7;
+    --sky: #4cb3f0; --link: #1268a3; --mark: #ffe17a; --dead: #b4232c;
+    --display: "Bricolage Grotesque", system-ui, sans-serif;
+    --body: "Atkinson Hyperlegible", system-ui, sans-serif;
+    --mono: ui-monospace, "Cascadia Code", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #071d2b; --surface: #0c2a3e; --ink: #e8f4fb; --ink-soft: #a9c4d6; --line: #1d4560;
+      --link: #7cc8f5; --mark: #f5cf4d; --dead: #ff8a8f;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #071d2b; --surface: #0c2a3e; --ink: #e8f4fb; --ink-soft: #a9c4d6; --line: #1d4560;
+    --link: #7cc8f5; --mark: #f5cf4d; --dead: #ff8a8f;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 18px/1.6 var(--body); }
+  a { color: var(--link); text-underline-offset: 3px; }
+  a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid var(--sky); outline-offset: 2px; }
+  mark { background: var(--mark); color: #0d3a55; border-radius: 2px; padding: 0 1px; }
+  kbd { font: 15px var(--mono); border: 1px solid var(--line); border-bottom-width: 3px; border-radius: 5px; padding: 1px 6px; background: var(--surface); white-space: nowrap; }
+  code { font: 0.9em var(--mono); }
+
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+  header.bar { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
+  .brand { display: flex; align-items: center; gap: 10px; font: 800 22px var(--display); color: var(--ink); text-decoration: none; }
+  .brand img { width: 32px; height: 32px; }
+  .bar nav a { margin-left: 22px; font-weight: 700; text-decoration: none; }
+  .bar nav a:hover { text-decoration: underline; }
+
+  .hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 56px; align-items: start; padding: 48px 0 88px; }
+  h1 { font: 800 clamp(44px, 6.4vw, 76px)/0.98 var(--display); letter-spacing: -0.02em; margin: 0 0 24px; }
+  .lede { font-size: 20px; color: var(--ink-soft); max-width: 34ch; margin: 0 0 32px; }
+  .lede strong { color: var(--ink); }
+  .ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn { display: inline-block; font: 700 17px var(--body); text-decoration: none; padding: 13px 22px; border-radius: 10px; border: 2px solid var(--ink); color: var(--ink); }
+  .btn.primary { background: var(--ink); color: var(--bg); }
+  .btn:hover { background: var(--sky); border-color: var(--sky); color: #0d3a55; }
+  .small { font-size: 15px; color: var(--ink-soft); margin-top: 16px; }
+
+  /* The demo: a stand-in for the extension popup. */
+  .demo { background: var(--surface); border: 2px solid var(--ink); border-radius: 14px; box-shadow: 10px 10px 0 var(--sky); overflow: hidden; }
+  .demo label.q { display: flex; align-items: center; gap: 12px; padding: 16px 18px; border-bottom: 2px solid var(--line); }
+  .demo label.q span { font: 700 18px var(--mono); color: var(--link); }
+  .demo input { flex: 1; min-width: 0; border: 0; background: none; color: var(--ink); font: 20px var(--mono); outline: none; }
+  .demo input:focus-visible { outline: none; }
+  .demo label.q:focus-within { box-shadow: inset 0 0 0 3px var(--sky); }
+  .demo ul { list-style: none; margin: 0; padding: 6px 0; height: 300px; overflow-y: auto; }
+  .demo li { padding: 11px 18px; border-left: 4px solid transparent; }
+  .demo li:first-child { border-left-color: var(--sky); background: color-mix(in srgb, var(--sky) 12%, transparent); }
+  .demo .t { font-weight: 700; }
+  .demo .m { font-size: 14px; color: var(--ink-soft); display: flex; flex-wrap: wrap; gap: 4px 14px; }
+  .demo .why { color: var(--link); font-style: italic; }
+  .demo .dead { color: var(--dead); font-weight: 700; }
+  .demo .s { font-size: 15px; color: var(--ink-soft); margin-top: 2px; }
+  .demo .none { padding: 24px 18px; color: var(--ink-soft); }
+  .tries { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 26px; font-size: 15px; color: var(--ink-soft); }
+  .tries button { font: 15px var(--mono); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+  .tries button:hover, .tries button[aria-pressed="true"] { border-color: var(--ink); background: var(--mark); color: #0d3a55; }
+
+  section.band { border-top: 2px solid var(--line); padding: 72px 0; }
+  h2 { font: 800 clamp(30px, 3.6vw, 42px)/1.1 var(--display); letter-spacing: -0.01em; margin: 0 0 32px; max-width: 22ch; }
+  h3 { font: 800 22px/1.25 var(--display); margin: 0 0 8px; }
+  .cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; }
+  .cols p { margin: 0; color: var(--ink-soft); max-width: 36ch; }
+  ol.steps { list-style: none; counter-reset: s; margin: 0; padding: 0; }
+  ol.steps li { counter-increment: s; position: relative; padding-left: 64px; }
+  ol.steps li::before { content: counter(s); position: absolute; left: 0; top: -4px; font: 800 44px/1 var(--display); color: var(--sky); }
+  .where { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; }
+  .where .how { font-size: 17px; margin: 0 0 10px; }
+  .where p { margin: 0; color: var(--ink-soft); }
+  .split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 56px; }
+  .split p { margin: 0 0 16px; max-width: 56ch; }
+  ul.facts { margin: 0; padding-left: 20px; max-width: 60ch; }
+  ul.facts li { margin-bottom: 10px; }
+  ol.install { margin: 0; padding-left: 24px; max-width: 60ch; }
+  ol.install li { margin-bottom: 10px; padding-left: 6px; }
+  footer { border-top: 2px solid var(--line); padding: 28px 0 44px; font-size: 15px; color: var(--ink-soft); display: flex; flex-wrap: wrap; gap: 8px 28px; }
+
+  @media (max-width: 860px) {
+    .hero, .split { grid-template-columns: 1fr; gap: 40px; }
+    .hero { padding-top: 16px; }
+    .cols, .where { grid-template-columns: 1fr; gap: 32px; }
+    .wrap { padding: 0 16px; }
+    .demo { box-shadow: 6px 6px 0 var(--sky); }
+    .demo ul { height: 280px; }
+    .bar nav a { margin-left: 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="bar">
+    <a class="brand" href="./"><img src="icon.png" alt="">bmgrep</a>
+    <nav><a href="#install">Install</a><a href="https://github.com/swayam5342/bmgrep">GitHub</a></nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <h1>Find bookmarks by what they were about.</h1>
+        <p class="lede">You saved it as <strong>"WerWolv/ImHex"</strong>. Months later you remember it as "that hex editor". bmgrep reads every page you've bookmarked, so <strong>the words you remember are enough</strong>.</p>
+        <div class="ctas">
+          <a class="btn primary" href="#install">Install it</a>
+          <a class="btn" href="https://github.com/swayam5342/bmgrep">View the source</a>
+        </div>
+        <p class="small">Free and open source. Works in Chrome, Edge and Brave. Nothing leaves your computer.</p>
+      </div>
+
+      <div>
+        <div class="demo">
+          <label class="q"><span aria-hidden="true">❯</span><input id="q" type="search" autocomplete="off" spellcheck="false" aria-label="Search the sample bookmarks" aria-controls="results"></label>
+          <ul id="results" aria-live="polite"></ul>
+        </div>
+        <div class="tries" role="group" aria-label="Example searches">
+          Try:
+          <button type="button">hex editor</button>
+          <button type="button">speech to text</button>
+          <button type="button">malwre samples</button>
+          <button type="button">in:selfhost login</button>
+          <button type="button">site:github.com storage</button>
+          <button type="button">is:dead</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="band">
+      <h2>It works out of the box, with the bookmarks you already have.</h2>
+      <ol class="steps cols">
+        <li><h3>Install</h3><p>It indexes every bookmark's title, URL and folder straight away. You don't tag, import or re-save anything.</p></li>
+        <li><h3>It reads the pages</h3><p>In the background it fetches each bookmarked page and keeps its text. About 500 bookmarks take a few minutes.</p></li>
+        <li><h3>Search the way you remember</h3><p>Typos are fine. Adds, edits, moves and deletes in your browser show up immediately.</p></li>
+      </ol>
+    </section>
+
+    <section class="band">
+      <h2>Search from wherever you are.</h2>
+      <div class="where">
+        <div><h3>The popup</h3><p class="how"><kbd>Alt</kbd> + <kbd>B</kbd></p><p>Type, press Enter, you're there. <kbd>Shift</kbd>+<kbd>Enter</kbd> opens it in the current tab.</p></div>
+        <div><h3>The address bar</h3><p class="how">Type <kbd>bm</kbd> then <kbd>Space</kbd></p><p>Results appear as suggestions, without opening anything first.</p></div>
+        <div><h3>The manager</h3><p class="how">"manage ↗" in the popup</p><p>Find duplicates and dead links, edit in place, and move or delete many bookmarks at once. Every delete can be undone.</p></div>
+      </div>
+    </section>
+
+    <section class="band split">
+      <h2>Your bookmarks stay yours.</h2>
+      <div>
+        <ul class="facts">
+          <li>Everything is stored in your browser. There is no server, account or analytics.</li>
+          <li>Pages are fetched <strong>without your cookies</strong>, so it never sees logged-in content and never acts as you.</li>
+          <li>It skips Gmail, Google searches, dashboards, logout links and private-network addresses.</li>
+          <li>Switch page reading off any time; search then uses titles, URLs and folders only.</li>
+        </ul>
+        <p class="small"><a href="https://github.com/swayam5342/bmgrep/blob/main/PRIVACY.md">Read the full privacy policy</a></p>
+      </div>
+    </section>
+
+    <section class="band split" id="install">
+      <h2>Install it in two minutes.</h2>
+      <div>
+        <ol class="install">
+          <li><a href="https://github.com/swayam5342/bmgrep/archive/refs/heads/main.zip">Download the zip</a> and unzip it somewhere it can stay.</li>
+          <li>Open <code>chrome://extensions</code> (or <code>edge://extensions</code>, <code>brave://extensions</code>).</li>
+          <li>Turn on <strong>Developer mode</strong>, top right.</li>
+          <li>Click <strong>Load unpacked</strong> and choose the unzipped folder.</li>
+          <li>Press <kbd>Alt</kbd> + <kbd>B</kbd> and search.</li>
+        </ol>
+        <p class="small">Needs Chrome, Edge or Brave version 123 or newer.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>bmgrep is MIT licensed.</span>
+    <a href="https://github.com/swayam5342/bmgrep">Source on GitHub</a>
+    <a href="https://github.com/swayam5342/bmgrep/blob/main/PRIVACY.md">Privacy policy</a>
+    <a href="https://github.com/swayam5342/bmgrep/issues">Report a problem</a>
+  </footer>
+</div>
+
+<script>
+// Sample bookmarks for the demo. "text" stands in for what the extension reads from each page.
+const DOCS = [
+  { title: 'WerWolv/ImHex', url: 'https://github.com/WerWolv/ImHex', folder: 'dev/tools', text: 'A hex editor for reverse engineers, programmers and people who value their retinas when working at 3 AM.' },
+  { title: 'openai/whisper', url: 'https://github.com/openai/whisper', folder: 'ml', text: 'General-purpose speech recognition model. Transcribe speech to text in many languages.' },
+  { title: 'MalwareBazaar', url: 'https://bazaar.abuse.ch', folder: 'cyber', text: 'A project to share malware samples with the infosec community, AV vendors and threat intelligence providers.' },
+  { title: 'Authelia', url: 'https://www.authelia.com', folder: 'selfhost', text: 'Open-source authentication server: single sign-on and two-factor login for your self-hosted apps.' },
+  { title: 'minio/minio', url: 'https://github.com/minio/minio', folder: 'selfhost', text: 'High-performance, S3 compatible object storage.' },
+  { title: 'CyberChef', url: 'https://gchq.github.io/CyberChef', folder: 'cyber', text: 'A web app for encryption, encoding, compression and data analysis.' },
+  { title: 'regex101', url: 'https://regex101.com', folder: 'dev/tools', text: 'Online regex tester and debugger with explanations for each part of the pattern.' },
+  { title: 'Excalidraw', url: 'https://excalidraw.com', folder: 'dev/tools', text: 'Virtual whiteboard for sketching hand-drawn style diagrams.' },
+  { title: 'Q1 HE', url: 'https://www.keychron.com/products/keychron-q1-he', folder: 'buy', text: 'Wireless custom mechanical keyboard with Hall effect magnetic switches.' },
+  { title: 'Notes on ZFS tuning', url: 'https://zfs-notes.example.org/2014/tuning', folder: 'reading', text: '', dead: true },
+];
+const STOP = new Set('a an and the to of for in on is it that this thing stuff my'.split(' '));
+const FIELDS = [['title', 4], ['host', 2.5], ['folder', 1.6], ['text', 0.6]];
+const words = (s) => (s.toLowerCase().match(/[a-z0-9]+/g) || []);
+const host = (u) => new URL(u).hostname.replace(/^www\./, '');
+
+function near(a, b) { // true when b is within one edit of a (typo tolerance for longer words)
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0, j = 0, edits = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) { i++; j++; continue; }
+    if (++edits > 1) return false;
+    if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; }
+  }
+  return edits + (a.length - i) + (b.length - j) <= 1;
+}
+const hit = (term, w) => w.startsWith(term) || (term.length >= 5 && near(term, w));
+
+function search(q) {
+  const f = {}, terms = [];
+  for (const tok of q.trim().split(/\s+/)) {
+    const m = tok.match(/^(in|site|is):(.+)$/i);
+    if (m) f[m[1].toLowerCase()] = m[2].toLowerCase();
+    else terms.push(...words(tok).filter(w => !STOP.has(w)));
+  }
+  const out = [];
+  for (const d of DOCS) {
+    const h = host(d.url);
+    if (f.in && !d.folder.includes(f.in)) continue;
+    if (f.site && !h.includes(f.site)) continue;
+    if (f.is === 'dead' && !d.dead) continue;
+    let score = 0, ok = true; const where = new Set(), matched = [];
+    for (const t of terms) {
+      let best = 0;
+      for (const [k, wgt] of FIELDS) {
+        const ws = words(k === 'host' ? h : d[k]);
+        const w = ws.find(w => hit(t, w));
+        if (w) { if (wgt > best) best = wgt; where.add(k); matched.push(w); }
+      }
+      if (!best) { ok = false; break; }
+      score += best;
+    }
+    if (ok && (terms.length || Object.keys(f).length)) out.push({ d, score, where, matched });
+  }
+  return out.sort((a, b) => b.score - a.score);
+}
+
+const esc = (s) => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function mark(s, ws) {
+  if (!ws.length) return esc(s);
+  const re = new RegExp('\\b(' + [...new Set(ws)].join('|') + ')', 'gi'); // matched words are [a-z0-9]+ only
+  return esc(s).replace(re, '<mark>$1</mark>');
+}
+
+const $q = document.getElementById('q'), $r = document.getElementById('results');
+const $tries = [...document.querySelectorAll('.tries button')];
+function render() {
+  const q = $q.value, res = search(q);
+  $tries.forEach(b => b.setAttribute('aria-pressed', String(b.textContent === q)));
+  if (!q.trim()) { $r.innerHTML = '<li class="none">Search the sample bookmarks: try one of the examples below.</li>'; return; }
+  if (!res.length) { $r.innerHTML = '<li class="none">Nothing matched. Try fewer words, or one of the examples below.</li>'; return; }
+  $r.innerHTML = res.map(({ d, where, matched }) => {
+    const onlyText = where.size === 1 && where.has('text');
+    return `<li><div class="t">${mark(d.title, matched)}</div>
+      <div class="m"><span>${mark(host(d.url), matched)}</span><span>in ${mark(d.folder, matched)}</span>${d.dead ? '<span class="dead">dead link</span>' : ''}${onlyText ? '<span class="why">found in the page text</span>' : ''}</div>
+      ${d.text ? `<div class="s">${mark(d.text, matched)}</div>` : ''}</li>`;
+  }).join('');
+}
+$q.addEventListener('input', render);
+$tries.forEach(b => b.addEventListener('click', () => { typing = false; $q.value = b.textContent; render(); $q.focus(); }));
+
+// Self-check: the examples on this page must find what they promise.
+console.assert(search('hex editor')[0]?.d.title === 'WerWolv/ImHex', 'hex editor');
+console.assert(search('malwre samples')[0]?.d.title === 'MalwareBazaar', 'typo');
+console.assert(search('in:selfhost login')[0]?.d.title === 'Authelia', 'in: filter');
+console.assert(search('site:github.com storage')[0]?.d.title === 'minio/minio', 'site: filter');
+console.assert(search('is:dead').length === 1, 'is:dead');
+
+// One typed-out query on load, so the first thing people see is the search working.
+let typing = true;
+const first = 'hex editor';
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) { $q.value = first; render(); }
+else {
+  render();
+  [...first].forEach((c, i) => setTimeout(() => { if (typing) { $q.value += c; render(); } }, 700 + i * 90));
+}
+$q.addEventListener('keydown', () => { typing = false; });
+</script>
+</body>
+</html>
