@@ -6,7 +6,7 @@
 
 **Find bookmarks by what they were about.**
 
-`bmgrep` is a **Chromium extension** written in plain **JavaScript** (Manifest V3, no build step). It reads your browser's bookmarks, **keeps up with every add, edit, move and delete**, and **reads each bookmarked page in the background**, so `hex editor` finds ImHex even though you saved it as "WerWolv/ImHex". Search from a **popup**, the **address bar**, or a full **manager page**.
+`bmgrep` is a **Chromium extension** written in plain **JavaScript** (Manifest V3, no build step). It reads your browser's bookmarks, **keeps up with every add, edit, move and delete**, and **reads each bookmarked page in the background**, so `hex editor` finds ImHex even though you saved it as "WerWolv/ImHex". Search from a **popup**, the **address bar**, or a full **manager page**. Try the search on the [**bmgrep website**](https://github.swayam.li/bmgrep/).
 
 [![Manifest](https://img.shields.io/badge/Manifest-V3-4cb3f0?style=flat-square&logo=googlechrome&logoColor=white&labelColor=0d3a55)](manifest.json)
 [![Browsers](https://img.shields.io/badge/browsers-Chrome%20%C2%B7%20Edge%20%C2%B7%20Brave-4cb3f0?style=flat-square&logo=googlechrome&logoColor=white&labelColor=0d3a55)](#prerequisites)
@@ -157,7 +157,7 @@ The ◐ button in the popup footer or the manager toolbar cycles the theme: auto
 | **"Not readable"** | Sites that block bots (403/429). These stay searchable by title and URL. |
 
 > [!NOTE]
-> The extension asks for access to all sites (`<all_urls>`) only so it can fetch your bookmarked pages. Full details are in the [privacy policy](PRIVACY.md).
+> The extension asks for access to all sites (`<all_urls>`) only so it can fetch your bookmarked pages. Full details are in the [privacy policy](https://github.swayam.li/bmgrep/privacy.html).
 
 <br>
 
