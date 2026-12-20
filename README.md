@@ -8,10 +8,10 @@
 
 `bmgrep` is a **Chromium extension** written in plain **JavaScript** (Manifest V3, no build step). It reads your browser's bookmarks, **keeps up with every add, edit, move and delete**, and **reads each bookmarked page in the background**, so `hex editor` finds ImHex even though you saved it as "WerWolv/ImHex". Search from a **popup**, the **address bar**, or a full **manager page**. Try the search on the [**bmgrep website**](https://github.swayam.li/bmgrep/).
 
-[![Manifest](https://img.shields.io/badge/Manifest-V3-4cb3f0?style=flat-square&logo=googlechrome&logoColor=white&labelColor=0d3a55)](manifest.json)
-[![Browsers](https://img.shields.io/badge/browsers-Chrome%20%C2%B7%20Edge%20%C2%B7%20Brave-4cb3f0?style=flat-square&logo=googlechrome&logoColor=white&labelColor=0d3a55)](#prerequisites)
-[![Install](https://img.shields.io/badge/install-load%20unpacked-4cb3f0?style=flat-square&logo=github&logoColor=white&labelColor=0d3a55)](#installing-the-extension)
-[![License](https://img.shields.io/badge/license-MIT-4cb3f0?style=flat-square&labelColor=0d3a55)](LICENSE)
+[![Manifest](https://img.shields.io/badge/Manifest-V3-7ee787?style=flat-square&logo=googlechrome&logoColor=white&labelColor=14361d)](manifest.json)
+[![Browsers](https://img.shields.io/badge/browsers-Chrome%20%C2%B7%20Edge%20%C2%B7%20Brave-7ee787?style=flat-square&logo=googlechrome&logoColor=white&labelColor=14361d)](#prerequisites)
+[![Install](https://img.shields.io/badge/install-load%20unpacked-7ee787?style=flat-square&logo=github&logoColor=white&labelColor=14361d)](#installing-the-extension)
+[![License](https://img.shields.io/badge/license-MIT-7ee787?style=flat-square&labelColor=14361d)](LICENSE)
 
 [**Website**](https://github.swayam.li/bmgrep/) &nbsp;&middot;&nbsp; [Install](#installing-the-extension) &nbsp;&middot;&nbsp; [Search Syntax](#search-syntax) &nbsp;&middot;&nbsp; [Keyboard Shortcuts](#keyboard-shortcuts) &nbsp;&middot;&nbsp; [Privacy](#privacy-and-network-use)
 
